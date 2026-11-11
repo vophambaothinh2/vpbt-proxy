@@ -5,13 +5,13 @@
 build-run-local:
 	docker build -f docker/Dockerfile . -t vpbt-proxy:latest
 	docker tag vpbt-proxy vpbt-proxy:beta
-	docker run --platform linux/amd64 --network=demo-bridge --name vpbt-proxy-beta -p 60000:60000 -it -d vpbt-proxy:beta
+	docker run --platform linux/amd64 --network=demo-bridge --name vpbt-proxy-beta -p 60000:60000 -p 443:443 -it -d vpbt-proxy:beta
 
 
 build-run:
 	docker build -f docker/Dockerfile_local . -t vpbt-proxy:latest
 	docker tag vpbt-proxy vpbt-proxy:beta
-	docker run --platform linux/amd64 --network=demo-bridge --name vpbt-proxy-beta -p 60000:60000 -it -d vpbt-proxy:beta
+	docker run --platform linux/amd64 --network=demo-bridge --name vpbt-proxy-beta -p 60000:60000 -p 443:443 -it -d vpbt-proxy:beta
 
 # sudo certbot certonly --manual --preferred-challenges dns -d "*.iot-techx.com"
 
