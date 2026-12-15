@@ -100,6 +100,33 @@ static_resources:
                         max_age: "1728000"
                         expose_headers: custom-header-1,grpc-status,grpc-message
 
+                    ##### ESP32 USED
+                    - name: solar_mqtt_handler
+                      domains:
+                        - "solar.vophambaothinh.com:60000"
+                        - "solar.vophambaothinh.com"
+                      routes:
+                        - match:
+                            prefix: "/ws"
+                          route:
+                            cluster: mqtt_wrapper_lite_ws_clr
+                            upgrade_configs:
+                              - upgrade_type: websocket
+                            timeout: 0s # Disable the 15s default timeout
+                        - match:
+                            prefix: "/mqtt"
+                          route:
+                            cluster: mqtt_wrapper_lite_mqtt_clr
+                            timeout: 0s # Disable the 15s default timeout
+
+                      cors:
+                        allow_origin_string_match:
+                          - prefix: "*"
+                        allow_methods: GET, PUT, DELETE, POST, OPTIONS, PRI
+                        allow_headers: keep-alive,user-agent,cache-control,content-type,authorization,content-transfer-encoding,custom-header-1,x-accept-content-transfer-encoding,x-accept-response-streaming,x-user-agent,x-grpc-web,grpc-timeout
+                        max_age: "1728000"
+                        expose_headers: custom-header-1,grpc-status,grpc-message
+
                 http_filters:
                   - name: envoy.filters.http.grpc_web
                     typed_config:
@@ -172,3 +199,33 @@ static_resources:
                     socket_address:
                       address: mqtt-wrapper-service
                       port_value: 8083
+
+    - name: mqtt_wrapper_lite_mqtt_clr
+      connect_timeout: 0.25s
+      per_connection_buffer_limit_bytes: 32768 # 32 KiB
+      type: strict_dns
+      lb_policy: round_robin
+      load_assignment:
+        cluster_name: mqtt_wrapper_lite_mqtt_clr
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: mqtt-wrapper-lite-service
+                      port_value: 1884
+
+    - name: mqtt_wrapper_lite_ws_clr
+      connect_timeout: 0.25s
+      per_connection_buffer_limit_bytes: 32768 # 32 KiB
+      type: strict_dns
+      lb_policy: round_robin
+      load_assignment:
+        cluster_name: mqtt_wrapper_lite_ws_clr
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: mqtt-wrapper-lite-service
+                      port_value: 8084
